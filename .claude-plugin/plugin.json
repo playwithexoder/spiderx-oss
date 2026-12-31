@@ -1,0 +1,10 @@
+{
+  "name": "spiderx-oss",
+  "version": "1.0.0",
+  "description": "Fast, local-first technical SEO crawler, /llms.txt checker, Schema.org validator, and crawl diff skills powered by spiderx_oss.py.",
+  "author": {
+    "name": "Digitol Solutions"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/playwithexoder/spiderx-oss"
+}

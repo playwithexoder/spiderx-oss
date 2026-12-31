@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Link Graph — SpiderX OSS</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+  <link rel="stylesheet" href="/static/oss.css">
+</head>
+<body class="graph-page">
+  <a class="skip-link" href="#graph-main">Skip to link graph</a>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/static/logo.svg" width="28" height="28" alt="" aria-hidden="true">
+        <span class="brand-name">SpiderX <span class="brand-accent">OSS</span></span>
+        <span class="version-pill">Link Graph</span>
+      </a>
+      <nav class="nav-links" aria-label="Graph navigation">
+        <a class="nav-link" href="/">← Back to Workspace</a>
+        <button type="button" class="nav-btn" id="reheat-btn">Re-layout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="graph-main" class="container graph-shell">
+    <div class="graph-meta">
+      <span id="graph-summary" class="mono-dim">Loading latest crawl graph…</span>
+      <div class="legend" aria-label="Node color legend">
+        <span><i class="dot dot-ok"></i> Healthy 200</span>
+        <span><i class="dot dot-warn"></i> Has issues</span>
+        <span><i class="dot dot-err"></i> 4xx / 5xx</span>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="link-graph-canvas" aria-label="Interactive internal link graph"></canvas>
+      <div id="graph-empty" class="graph-empty" hidden>
+        <p>No crawl data in this browser session yet.</p>
+        <a class="btn-primary" href="/">Run a crawl first</a>
+      </div>
+      <div id="graph-tooltip" class="graph-tooltip" hidden></div>
+    </div>
+  </main>
+
+  <script src="/static/graph.js"></script>
+</body>
+</html>

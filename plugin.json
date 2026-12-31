@@ -1,0 +1,16 @@
+{
+  "name": "spiderx-oss",
+  "displayName": "SpiderX OSS",
+  "version": "1.0.0",
+  "description": "Fast, local-first technical SEO crawler, /llms.txt checker, Schema.org validator, and crawl diff toolkit for AI coding agents.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "Digitol Solutions"
+  },
+  "repository": "https://github.com/playwithexoder/spiderx-oss",
+  "suggestedPrompts": [
+    "Audit https://example.com with SpiderX OSS and prioritize technical fixes",
+    "Crawl https://example.com (max 40 pages) and export an Excel report",
+    "Check /llms.txt and robots.txt AI crawler readiness for https://example.com"
+  ]
+}

@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SpiderX OSS — fast, local-first web crawler and technical SEO engine.">
+  <title>SpiderX OSS — Technical SEO Crawler</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+  <link rel="stylesheet" href="/static/oss.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/" aria-label="SpiderX OSS Home">
+        <img class="brand-mark" src="/static/logo.svg" width="30" height="30" alt="" aria-hidden="true">
+        <span class="brand-name">SpiderX <span class="brand-accent">OSS</span></span>
+        <span class="version-pill">v{{ version }}</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <button type="button" class="nav-btn is-active" data-view="workspace" aria-current="page">Workspace</button>
+        <button type="button" class="nav-btn" data-view="diff">Crawl Diff</button>
+        <button type="button" class="nav-btn" data-view="tools">Site Tools</button>
+        <a class="nav-link" href="/graph">Link Graph</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="command-band" aria-label="Crawler controls">
+    <div class="container">
+      <form id="crawl-form" class="command-form" novalidate>
+        <div class="field url-field">
+          <label for="target-url" class="sr-only">Website URL</label>
+          <input
+            id="target-url"
+            name="url"
+            type="url"
+            placeholder="https://example.com"
+            autocomplete="url"
+            spellcheck="false"
+            required
+          >
+        </div>
+
+        <div class="mode-group" role="group" aria-label="Scan mode">
+          <button type="button" class="mode-btn is-active" data-mode="crawl" aria-pressed="true">Crawl Site</button>
+          <button type="button" class="mode-btn" data-mode="check" aria-pressed="false">Check Page</button>
+        </div>
+
+        <div class="field limit-field" id="limit-wrap">
+          <label for="max-pages" class="limit-label">Pages</label>
+          <input id="max-pages" name="max_pages" type="number" min="1" max="250" value="40" inputmode="numeric">
+        </div>
+
+        <button type="submit" id="run-btn" class="btn-primary">
+          <span class="btn-label">Run Crawl</span>
+        </button>
+      </form>
+
+      <div class="command-options">
+        <label class="check-opt">
+          <input type="checkbox" id="opt-robots" checked>
+          <span>Respect robots.txt</span>
+        </label>
+        <label class="check-opt">
+          <input type="checkbox" id="opt-sitemap" checked>
+          <span>Seed from sitemap.xml</span>
+        </label>
+        <span class="status-text" id="status-text" role="status" aria-live="polite">
+          Local-first · Public URLs only · Zero tracking
+        </span>
+      </div>
+      <div class="progress-rail" id="progress-rail" hidden>
+        <div class="progress-bar"></div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main-content" class="container main-shell">
+    <div id="alert-box" class="alert-box" role="alert" hidden></div>
+
+    <!-- WORKSPACE VIEW -->
+    <section id="view-workspace" class="view-panel">
+      <div class="kpi-strip" aria-label="Crawl summary">
+        <div class="kpi-card">
+          <span class="kpi-label">Pages</span>
+          <strong class="kpi-value" id="kpi-pages">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">200 OK</span>
+          <strong class="kpi-value is-pass" id="kpi-ok">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Errors</span>
+          <strong class="kpi-value is-high" id="kpi-errors">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Issues</span>
+          <strong class="kpi-value" id="kpi-issues">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Avg Time</span>
+          <strong class="kpi-value" id="kpi-ms">—</strong>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="empty-card">
+        <div class="empty-main">
+          <h1 class="empty-title">Inspect any public site without subscriptions.</h1>
+          <p class="empty-copy">
+            SpiderX OSS crawls pages locally from your machine, flags real technical SEO issues,
+            validates Schema.org and <code>/llms.txt</code>, traces redirects, and exports clean CSV,
+            Excel, or XML sitemaps.
+          </p>
+          <div class="empty-actions">
+            <button type="button" class="btn-secondary" id="fill-example-btn">Fill example.com</button>
+            <button type="button" class="btn-secondary" id="open-saved-btn">View saved crawls</button>
+          </div>
+        </div>
+        <ul class="check-grid" aria-label="Included checks">
+          <li><strong>Core Crawl</strong><span>Status codes, depth, duplicates, canonicals, trailing slashes</span></li>
+          <li><strong>On-Page &amp; Head</strong><span>Title/meta pixel widths, H1 hierarchy, body-closed head tags</span></li>
+          <li><strong>AI Readiness</strong><span><code>/llms.txt</code>, <code>/llms-full.txt</code> &amp; robots bot access</span></li>
+          <li><strong>Rendering &amp; Speed</strong><span>SSR vs CSR split, render-blocking assets, image alt &amp; size</span></li>
+          <li><strong>Schema &amp; Social</strong><span>JSON-LD validation, Open Graph, X/Twitter card tags</span></li>
+          <li><strong>Ops &amp; Exports</strong><span>Crawl diff, orphan radar, formula-safe CSV/XLSX &amp; sitemap</span></li>
+        </ul>
+      </div>
+
+      <!-- Results Workspace -->
+      <div id="results-grid" class="workspace-grid" hidden>
+        <section class="panel table-panel" aria-label="Crawl results">
+          <div class="panel-head">
+            <div class="tab-bar" role="tablist" aria-label="Result views">
+              <button type="button" id="tab-btn-pages" class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="tab-pages" data-tab="pages">Pages</button>
+              <button type="button" id="tab-btn-issues" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-issues" data-tab="issues">Issues</button>
+              <button type="button" id="tab-btn-checks" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-checks" data-tab="checks">Deep Checks</button>
+            </div>
+
+            <div class="export-bar">
+              <button type="button" class="btn-sm" id="save-crawl-btn">Save</button>
+              <button type="button" class="btn-sm" id="export-csv-btn">CSV</button>
+              <button type="button" class="btn-sm" id="export-xlsx-btn">XLSX</button>
+              <button type="button" class="btn-sm" id="export-xml-btn">Sitemap</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <label for="search-input" class="sr-only">Filter URLs or issues</label>
+            <input id="search-input" type="search" placeholder="Filter by URL, title, or issue…">
+            <div class="chip-row" role="group" aria-label="Severity filter">
+              <button type="button" class="chip is-active" data-sev="all">All</button>
+              <button type="button" class="chip" data-sev="high">High</button>
+              <button type="button" class="chip" data-sev="medium">Medium</button>
+              <button type="button" class="chip" data-sev="low">Low</button>
+            </div>
+          </div>
+
+          <div id="tab-pages" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-pages">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">URL</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Words</th>
+                    <th scope="col">Time</th>
+                    <th scope="col">Issues</th>
+                  </tr>
+                </thead>
+                <tbody id="pages-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="tab-issues" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-issues" hidden>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Severity</th>
+                    <th scope="col">Issue</th>
+                    <th scope="col">URL</th>
+                  </tr>
+                </thead>
+                <tbody id="issues-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="tab-checks" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-checks" hidden>
+            <div id="deep-checks-container" class="checks-stack"></div>
+          </div>
+        </section>
+
+        <aside class="panel inspector-panel" aria-label="Selected page details">
+          <div class="panel-head">
+            <h2 class="panel-title">Page Inspector</h2>
+            <span class="mono-dim" id="inspector-status">Select a row</span>
+          </div>
+          <div id="inspector-body" class="inspector-body">
+            <p class="muted">Click any crawled page to view title pixel width, canonical, headings, image alt coverage, and flagged issues.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- DIFF VIEW -->
+    <section id="view-diff" class="view-panel" hidden>
+      <div class="panel tool-card">
+        <div class="panel-head">
+          <h2 class="panel-title">Compare Saved Crawls</h2>
+          <button type="button" class="btn-sm" id="refresh-crawls-btn">Refresh list</button>
+        </div>
+        <p class="muted">Track fixed issues, new regressions, status shifts, and added or removed URLs between runs.</p>
+        <div class="diff-controls">
+          <div class="field">
+            <label for="diff-base">Baseline (older)</label>
+            <select id="diff-base"></select>
+          </div>
+          <div class="field">
+            <label for="diff-compare">Compare (newer)</label>
+            <select id="diff-compare"></select>
+          </div>
+          <button type="button" class="btn-primary" id="run-diff-btn">Compare Crawls</button>
+        </div>
+        <div id="diff-output" class="tool-output"></div>
+      </div>
+
+      <div class="panel tool-card saved-card">
+        <div class="panel-head">
+          <h2 class="panel-title">Saved Local Crawls</h2>
+        </div>
+        <div id="saved-list" class="saved-list"></div>
+      </div>
+    </section>
+
+    <!-- SITE TOOLS VIEW -->
+    <section id="view-tools" class="view-panel" hidden>
+      <div class="tools-grid">
+        <div class="panel tool-card">
+          <h2 class="panel-title">Redirect Chain Tracer</h2>
+          <p class="muted">Follows every HTTP hop safely (no private IPs) and flags multi-hop chains or loops.</p>
+          <div class="inline-form">
+            <label for="redirect-url" class="sr-only">Redirect URL</label>
+            <input id="redirect-url" type="url" placeholder="https://example.com/old-page">
+            <button type="button" class="btn-primary" id="run-redirect-btn">Trace</button>
+          </div>
+          <div id="redirect-output" class="tool-output"></div>
+        </div>
+
+        <div class="panel tool-card">
+          <h2 class="panel-title">Orphan Page Radar</h2>
+          <p class="muted">Cross-checks <code>sitemap.xml</code> against the pages found in your latest crawl.</p>
+          <div class="inline-form">
+            <label for="orphan-url" class="sr-only">Site origin URL</label>
+            <input id="orphan-url" type="url" placeholder="https://example.com">
+            <button type="button" class="btn-primary" id="run-orphan-btn">Scan</button>
+          </div>
+          <div id="orphan-output" class="tool-output"></div>
+        </div>
+
+        <div class="panel tool-card">
+          <h2 class="panel-title">IndexNow Dry-Run Helper</h2>
+          <p class="muted">Preview IndexNow submissions before sending URLs to Bing, Yandex, Naver, or Seznam.</p>
+          <div class="field">
+            <label for="indexnow-host">Domain host</label>
+            <input id="indexnow-host" type="text" placeholder="example.com">
+          </div>
+          <div class="field">
+            <label for="indexnow-urls">URLs (one per line)</label>
+            <textarea id="indexnow-urls" rows="3" placeholder="https://example.com/&#10;https://example.com/pricing"></textarea>
+          </div>
+          <button type="button" class="btn-primary" id="run-indexnow-btn">Preview Payload</button>
+          <div id="indexnow-output" class="tool-output"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>SpiderX OSS v{{ version }} · {{ edition }} · Runs locally on your machine</span>
+      <span>Need cloud scheduling, AI visibility, or multi-city rank grids? <strong>SpiderX Pro</strong> is in development.</span>
+    </div>
+  </footer>
+
+  <script src="/static/oss.js"></script>
+</body>
+</html>
